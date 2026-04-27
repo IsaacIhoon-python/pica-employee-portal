@@ -13,31 +13,30 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  // ✅ Signup
+  // ✅ Signup - saves user but DOES NOT auto-login
   const signup = (newUser) => {
-  const users = JSON.parse(localStorage.getItem("pica_users")) || [];
+    const users = JSON.parse(localStorage.getItem("pica_users")) || [];
 
-  // 🚫 prevent duplicates
-  const exists = users.find(
-    (u) =>
-      u.email === newUser.email ||
-      u.username === newUser.username ||
-      u.employeeId === newUser.employeeId
-  );
+    // 🚫 prevent duplicates
+    const exists = users.find(
+      (u) =>
+        u.email === newUser.email ||
+        u.username === newUser.username ||
+        u.employeeId === newUser.employeeId
+    );
 
-  if (exists) {
-    throw new Error("User already exists");
-  }
+    if (exists) {
+      throw new Error("User already exists with that email/username/employee ID");
+    }
 
-  const updatedUsers = [...users, newUser];
-  localStorage.setItem("pica_users", JSON.stringify(updatedUsers));
+    const updatedUsers = [...users, newUser];
+    localStorage.setItem("pica_users", JSON.stringify(updatedUsers));
 
-  // auto-login
-  setUser(newUser);
-  localStorage.setItem("pica_user", JSON.stringify(newUser));
-};
+    // No auto-login - user must go to login page
+    return { success: true };
+  };
 
-  // ✅ Login
+  // ✅ Login - checks saved users and creates session
   const login = (identifier, password) => {
     const users = JSON.parse(localStorage.getItem("pica_users")) || [];
 
@@ -55,6 +54,7 @@ export function AuthProvider({ children }) {
 
     setUser(foundUser);
     localStorage.setItem("pica_user", JSON.stringify(foundUser));
+    return { success: true };
   };
 
   // ✅ Logout

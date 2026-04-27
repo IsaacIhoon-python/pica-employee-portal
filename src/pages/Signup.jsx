@@ -23,7 +23,7 @@ export default function Signup() {
   // ✅ Handle input change
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({...prev, [name]: value }));
   };
 
   // ✅ Validation helpers
@@ -59,7 +59,7 @@ export default function Signup() {
       return;
     }
 
-    if (form.password !== form.confirmPassword) {
+    if (form.password!== form.confirmPassword) {
       setError("Passwords do not match");
       setSuccess("");
       return;
@@ -74,11 +74,10 @@ export default function Signup() {
     };
 
     try {
-      // ✅ Delegate everything to AuthContext
       signup(newUser);
 
       setError("");
-      setSuccess("Account created successfully");
+      setSuccess("Account created successfully! Redirecting to login...");
 
       // 🔁 Reset form
       setForm({
@@ -90,10 +89,10 @@ export default function Signup() {
         confirmPassword: "",
       });
 
-      // 🚀 Redirect (auto-login already happened)
+      // 🚀 Redirect to LOGIN page, not dashboard
       setTimeout(() => {
-        navigate("/dashboard");
-      }, 800);
+        navigate("/login");
+      }, 1500);
 
     } catch (err) {
       setError(err.message || "Signup failed");
