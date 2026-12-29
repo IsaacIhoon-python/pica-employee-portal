@@ -1,95 +1,116 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import AuthLayout from '../components/layout/AuthLayout';
+import Button from '../components/ui/Button';
 
-import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import AuthLayout from "../components/layout/AuthLayout";
 export default function Login() {
   const navigate = useNavigate();
+  const { login, loginAsDemo } = useAuth();
 
   const [form, setForm] = useState({
-    identifier: "",
-    password: "",
+    identifier: '',
+    password: '',
   });
-
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setError('');
+    setSubmitting(true);
 
-    const users = JSON.parse(localStorage.getItem("pica_users")) || [];
-
-    // 🔍 Find user
-    const foundUser = users.find(
-      (u) =>
-        (u.email === form.identifier ||
-          u.username === form.identifier ||
-          u.employeeId === form.identifier) &&
-        u.password === form.password
-    );
-
-    if (!foundUser) {
-      setError("Invalid login credentials");
-      return;
+    try {
+      await login(form.identifier, form.password);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err.message || 'Invalid login credentials.');
+    } finally {
+      setSubmitting(false);
     }
+  };
 
-    // ✅ Save logged-in user
-    localStorage.setItem("pica_user", JSON.stringify(foundUser));
-
-    // ✅ Redirect
-    navigate("/dashboard");
+  const handleDemoLogin = () => {
+    loginAsDemo();
+    navigate('/dashboard', { replace: true });
   };
 
   return (
     <AuthLayout>
-      <h2 className="text-2xl font-bold text-center mb-6">
-        Login
-      </h2>
+      <h2 className="text-2xl font-bold text-center text-pica-dark mb-2">Sign in</h2>
+      <p className="text-sm text-center text-gray-500 mb-6">
+        Access your employee vouchers and approval queue
+      </p>
 
       <form onSubmit={handleLogin} className="space-y-4">
+        <div>
+          <label htmlFor="identifier" className="block text-sm font-medium text-gray-700 mb-1">
+            Email, Username, or Employee ID
+          </label>
+          <input
+            id="identifier"
+            name="identifier"
+            placeholder="e.g. demo@pica.com or PICA0001"
+            value={form.identifier}
+            onChange={handleChange}
+            className="input"
+            autoComplete="username"
+            required
+          />
+        </div>
 
-        <input
-          name="identifier"
-          placeholder="Email / Username / Employee ID"
-          value={form.identifier}
-          onChange={handleChange}
-          className="input"
-          required
-        />
+        <div>
+          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Enter your password"
+            value={form.password}
+            onChange={handleChange}
+            className="input"
+            autoComplete="current-password"
+            required
+          />
+        </div>
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          className="input"
-          required
-        />
-
-        <button className="w-full bg-pica-blue text-white py-3 rounded-lg font-semibold">
-          Login
-        </button>
-
+        <Button type="submit" disabled={submitting} className="w-full py-3 font-semibold">
+          {submitting ? 'Signing in...' : 'Login'}
+        </Button>
       </form>
 
-      {/* ❌ Error */}
+      <div className="my-4 flex items-center gap-3">
+        <div className="h-px flex-1 bg-gray-200" />
+        <span className="text-xs text-gray-400 uppercase">or</span>
+        <div className="h-px flex-1 bg-gray-200" />
+      </div>
+
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={handleDemoLogin}
+        className="w-full py-2.5 text-sm font-medium"
+      >
+        Explore Demo Workspace
+      </Button>
+
       {error && (
-        <p className="text-red-500 text-sm mt-4 text-center">
+        <p role="alert" className="text-red-600 text-sm mt-4 text-center">
           {error}
         </p>
       )}
 
-      <p className="text-center mt-4 text-sm">
-        New user?{" "}
-        <span
-          onClick={() => navigate("/signup")}
-          className="text-pica-blue cursor-pointer"
-        >
-          Create Account
-        </span>
+      <p className="text-center mt-5 text-sm text-gray-600">
+        New employee?{' '}
+        <Link to="/signup" className="text-pica-blue font-medium hover:underline">
+          Create an account
+        </Link>
       </p>
     </AuthLayout>
   );
