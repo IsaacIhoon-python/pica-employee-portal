@@ -15,8 +15,8 @@ A responsive **React + Vite + Tailwind CSS** web application for submitting, tra
 
 ## Tech Stack
 
-- **React 18** & **React Router 6**
-- **Vite 5**
+- **React 18** & **React Router 7**
+- **Vite 8**
 - **Tailwind CSS 3**
 - **Lucide React** icons
 
